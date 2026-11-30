@@ -1,6 +1,6 @@
 export default {
   async fetch(request) {
-    const RESEND_API_KEY = 're_eGD6obEm_GvhbXwgm4';
+    const RESEND_API_KEY = 'Re_QGawehth_CNMsA835UHWHbbQfiNHNnLtn';
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -48,23 +48,47 @@ export default {
         })
       });
 
+      const resendData = await res.text();
+
       if (!res.ok) {
-        const errText = await res.text();
-        return new Response(JSON.stringify({ ok: false, message: 'تعذر إرسال البريد حالياً', details: errText }), {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            message: 'تعذر إرسال البريد حالياً',
+            resendStatus: res.status,
+            resendError: resendData
+          }),
+          {
+            status: 500,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          }
+        );
       }
 
-      return new Response(JSON.stringify({ ok: true, message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني' }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني',
+          data: resendData
+        }),
+        {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
     } catch (e) {
-      return new Response(JSON.stringify({ ok: false, message: 'خطأ في معالجة الطلب' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          message: 'خطأ في معالجة الطلب',
+          error: String(e?.message || e)
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
     }
   }
 };
+
